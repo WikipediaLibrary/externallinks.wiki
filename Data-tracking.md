@@ -15,6 +15,6 @@ For each event in the stream, the script:
 
 For each link event, we cross-reference the user with a list of users from the Library Card platform. Ideally this would be destination-agnostic, so the tool can support other use cases, but for now we've implemented this in a way that only supports The Wikipedia Library.
 
-[users_update_lists.py](https://github.com/WikipediaLibrary/externallinks/blob/master/extlinks/organisations/management/commands/users_update_lists.py) runs on a regular basis to update user lists. For each organisation, it simply checks the username list URL field and gets a response from the API which should be in that URL.
+[users_update_lists.py](https://github.com/WikipediaLibrary/externallinks/blob/master/extlinks/organisations/management/commands/users_update_lists.py) runs on a regular basis to update user lists. For each organisation, it simply checks the username list URL field and gets a response from the API which should be at that URL.
 
 We assume a not-hugely-helpful formatting for this data as defined by the [user serializer](https://github.com/WikipediaLibrary/TWLight/blob/master/TWLight/users/serializers.py) through the [AuthorizedUsers view](https://github.com/WikipediaLibrary/TWLight/blob/master/TWLight/users/views.py#L652).
