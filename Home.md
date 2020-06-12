@@ -4,6 +4,10 @@ This wiki is home to all the technical documentation, setup procedures (both loc
 
 We track and triage issues on [Phabricator](https://phabricator.wikimedia.org/tag/wikilink-tool/).
 
+* [[App structure]]
+* [[Data tracking]]
+* [[Scripts]]
+
 # Production setup
 * [[Staging]]
 
