@@ -8,6 +8,5 @@ We track and triage issues on [Phabricator](https://phabricator.wikimedia.org/ta
 * [[Data tracking]]
 * [[Scripts]]
 
-# Production setup
-* [[Staging]]
-
+# Servers
+* [[Debian-Server-Setup]]
