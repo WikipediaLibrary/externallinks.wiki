@@ -1,29 +1,31 @@
-## Setting up Wikilink (externallinks) on Wikimedia servers
+## Setting up Wikilink (externallinks) on Wikimedia Debian server, using staging as an example.
 1. Log into [Horizon](http://horizon.wikimedia.org/) and create a new instance with image: Debian and flavour: m1.small
-2. Associate a DNS hostname with the instance’s IP
-3. Shell into the instance
-4. Install docker ([https://docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian))
-5. `sudo usermod -aG docker <your-user>` - add yourself to the docker group
-6. `sudo adduser wikilink` - create a common user for convenience of access for all project members 
-7. `sudo usermod -aG docker wikilink` -  add the common user to the docker group
-8. `sudo su wikilink` - switch to the common user
-9. `cd ~` - change directory to the common user’s home
-10. `git clone https://github.com/WikipediaLibrary/externallinks.git` - clone the externallinks repo
-11. `cd <repo_name>` - cd into the branch
-12. Switch to the appropriate branch name ([help on setting remote and pulling](https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes))
-13. `docker swarm init` - create a swarm
-14. `cp template.env .env` - copy the template.env to .env, where we’ll add some real values
-15. Now’s the time to make changes (to the values within <>) to the .env file:
-```
-DJANGO_SETTINGS_MODULE=extlinks.settings.<local>
-DJANGO_DB_HOST=db (or tasks.staging_db)
-MYSQL_DATABASE=extlinks_db
-MYSQL_ROOT_PASSWORD=<links>
-REPLICA_DB_USER=<user>
-REPLICA_DB_PASSWORD=<password>
-TWL_API_TOKEN=<token>
-```
-16. `docker stack deploy -c <your-docker-compose>.yml <your_service_prefx>` - deploy your stack
+1. Create a web proxy to enable http access to the instance.
+1. Shell into the instance
+1. Install docker ([https://docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian))
+1. Install docker-compose ([https://docs.docker.com/compose/install/](https://docs.docker.com/compose/install/))
+1. Become root
+    1. `sudo su root`
+1. Create a shared user to manage docker services.
+    1. `adduser wikilink --disabled-password --quiet ||:`
+    1. `usermod -aG docker wikilink`
+1. Clone the externallinks repo
+    1. `cd /srv`
+    1. `git clone https://github.com/WikipediaLibrary/externallinks.git`
+1. Check out appropriate branch.
+    1. `cd /srv/externallinks`
+    1. `git checkout staging`
+1. Copy template.env to .env, and edit to add real values.
+    1. `cp template.env .env`
+    1. `vim .env`
+1. Set permissions.
+    1. `chown -R wikilink:wikilink /srv/externallinks`
+1. `su wikilink` - become service user
+1. Create a swarm.
+    1. `docker swarm init`
+1. Deploy. Note the config command which allows use of .env in swarm.
+    1. `cd /srv/externallinks`
+    1. `docker stack deploy -c <(docker-compose config) staging`
 
 ### To update your images
 Setup cron jobs; one for cleanup and a couple of others to update the images from Docker Hub (one for the app itself and one for eventstream)
@@ -44,4 +46,3 @@ You should be all set.
 3. Push tags two images (app and eventstream) and pushes them to Docker Hub.
 4. We tag the same image twice, once with the branch name and once with the sha of the commit. This allows us to revert back to a previous image since images with branch names as their tags are overwritten on Docker Hub.
 5. We use GitHub secrets to store our secrets. DOCKER_USERNAME and DOCKER_PASSWORD are the credentials of the shared user: wikipedialibrarybot
-
