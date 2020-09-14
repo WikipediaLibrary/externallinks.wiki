@@ -27,22 +27,14 @@
     1. `cd /srv/externallinks`
     1. `docker stack deploy -c <(docker-compose config) staging`
 
-### To update your images
-Setup cron jobs; one for cleanup and a couple of others to update the images from Docker Hub (one for the app itself and one for eventstream)
-1. `17 6 * * * docker system prune -a -f; docker volume rm $(docker volume ls -qf dangling=true)` - at 06:17 (just some random time) everyday force remove all unused images and stopped containers 
-2. `*/5 * * * *  docker pull wikipedialibrary/externallinks:app<_branch_staging> >/dev/null && docker service update --image "wikipedialibrary/externallinks:app<_branch_staging>" "<staging_externallinks_app>"`- pull the appropriately named app image from docker to check its validity and discard. Now do a service update knowing the image is valid.
-3. `*/5 * * * *  docker pull wikipedialibrary/externallinks:eventstream<_branch_staging> >/dev/null && docker service update --image "wikipedialibrary/externallinks:eventstream<_branch_staging>" "<staging_externallinks_eventstream>"` - similar to above pull the appropriately named evenstream image from docker to check its validity and discard. Now do a service update knowing the image is valid.
-
-You should be all set.
-
-### Some helpful commands: 
+## Some helpful commands: 
 1. `watch -n 30 docker logs -f $(docker ps -a -q -f name=<staging_migrate> | head -n 1) ` - watch the docker logs for the container at the top of the given service name at an interval of 30 seconds
 2. `docker ps` - lists all running containers
 3. `docker service ls` - lists all services
 
 ## Pipeline – GitHub Workflows to Docker Hub
-1. The [workflow](https://github.com/WikipediaLibrary/externallinks/blob/staging/.github/workflows/dockerpublish.yml) performs two distinct sets of operations – testing/migrating and pushing.
-2. Push is permitted only when the tests and migrations pass and the commit is performed on certain branches (staging and master). 
-3. Push tags two images (app and eventstream) and pushes them to Docker Hub.
+1. The [workflow](https://github.com/WikipediaLibrary/externallinks/blob/staging/.github/workflows/dockerpublish.yml) performs two distinct sets of operations – testing and pushing.
+2. `Push` is permitted only when the tests pass and the commit is performed on certain branches (staging and master). 
+3. `Push` tags two images (externallinks and eventstream) and pushes them to Docker Hub.
 4. We tag the same image twice, once with the branch name and once with the sha of the commit. This allows us to revert back to a previous image since images with branch names as their tags are overwritten on Docker Hub.
-5. We use GitHub secrets to store our secrets. DOCKER_USERNAME and DOCKER_PASSWORD are the credentials of the shared user: wikipedialibrarybot
+5. We use GitHub secrets to store our secrets. `DOCKER_USERNAME` and `DOCKER_PASSWORD` are the credentials of the shared user: `wikipedialibrarybot`
