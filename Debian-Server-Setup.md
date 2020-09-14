@@ -20,7 +20,8 @@
     1. `vim .env`
 1. Set permissions.
     1. `chown -R wikilink:wikilink /srv/externallinks`
-1. `su wikilink` - become service user
+1. Become service user.
+    1. `su wikilink`
 1. Create a swarm.
     1. `docker swarm init`
 1. Deploy. Note the config command which allows use of .env in swarm.
