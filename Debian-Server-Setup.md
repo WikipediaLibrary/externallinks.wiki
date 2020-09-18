@@ -27,6 +27,17 @@
 1. Deploy. Note the config command which allows use of .env in swarm.
     1. `cd /srv/externallinks`
     1. `docker stack deploy -c <(docker-compose config) staging`
+1. Setup cron tasks
+    1. `crontab -e`
+    1. Enter the following:
+```
+# Run django_cron tasks every 5 minutes.
+*/5 * * * *  docker exec -t $(docker ps -q -f name=staging_externallinks) python manage.py runcrons
+# Check for and apply externallinks updates every 5 minutes.
+*/5 * * * *  /srv/externallinks/bin/swarm_update.sh
+# Prune containers and volumes weekly.
+0 0 * * 0 docker system prune -a -f; docker volume rm $(docker volume ls -qf dangling=true)
+```
 
 ## Some helpful commands: 
 1. `watch -n 30 docker logs -f $(docker ps -a -q -f name=<staging_migrate> | head -n 1) ` - watch the docker logs for the container at the top of the given service name at an interval of 30 seconds
