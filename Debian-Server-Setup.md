@@ -39,6 +39,19 @@
 0 0 * * 0 docker system prune -a -f; docker volume rm $(docker volume ls -qf dangling=true)
 ```
 
+## Backup and restore
+
+Backups should happen automatically every week in the production environment.
+
+You may exec the backup script to manually backup:
+
+`docker exec -it $(docker ps -aq -f name=staging_externallinks | head -n 1) bin/backup.sh`
+
+To restore a backup, exec the restore script with the desired backup as the first and only argument:
+
+`docker exec -it $(docker ps -aq -f name=staging_externallinks | head -n 1) bin/restore.sh backup/202009181532.tar.gz`
+
+
 ## Some helpful commands: 
 1. `watch -n 30 docker logs -f $(docker ps -a -q -f name=<staging_migrate> | head -n 1) ` - watch the docker logs for the container at the top of the given service name at an interval of 30 seconds
 2. `docker ps` - lists all running containers
