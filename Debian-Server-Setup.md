@@ -4,7 +4,9 @@
 1. Shell into the instance
 1. Install docker ([https://docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian))
 1. Install docker-compose ([https://docs.docker.com/compose/install/](https://docs.docker.com/compose/install/))
-    1. NOTE: docker-compose version 1.27.4, build 40524192 has a bug in the `config` subcommand that causes it to output `depends_on` elements as a dict instead of a list. This breaks our deployment. docker-compose version 1.27.1, build 509cfb99 (the latest version we previously deployed) works fine. 
+    - NOTE: install docker-compose version 1.25.5.
+      - docker-compose versions newer than 1.25.5 have a bug in the `config` subcommand that causes it to require `resources .. cpus` elements to be a number instead of a string. Docker swarm requires it to be a string instead of a number. This breaks our deployment.
+      - docker-compose versions newer than 1.27.1 have a bug in the `config` subcommand that causes it to output `depends_on` elements as a dict instead of a list. This breaks our deployment.
 1. Become root
     1. `sudo su root`
 1. Create a shared user to manage docker services.
