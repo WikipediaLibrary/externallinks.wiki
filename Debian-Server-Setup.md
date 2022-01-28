@@ -29,7 +29,7 @@
     1. `docker swarm init`
 1. Deploy. Note the config command which allows use of .env in swarm.
     1. `cd /srv/externallinks`
-    1. `docker stack deploy -c <(docker-compose config) staging`
+    1. `docker stack deploy -c <(docker-compose config 2>/dev/null) staging`
 1. Setup cron tasks
     1. `crontab -e`
     1. Enter the following:
