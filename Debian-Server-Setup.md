@@ -2,6 +2,7 @@
 1. Log into [Horizon](http://horizon.wikimedia.org/) and create a new instance with image: Debian and flavour: m1.small
 1. Create a web proxy to enable http access to the instance.
 1. Shell into the instance
+1. NOTE: When creating a production instance, you'll need to attach the backup volume from horizon and then update the config in the vm to mount it to `/usr/local/backup` while shelled in
 1. Install docker ([https://docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian))
 1. Install docker-compose ([https://docs.docker.com/compose/install/](https://docs.docker.com/compose/install/))
     - NOTE: install docker-compose version 1.25.5.
