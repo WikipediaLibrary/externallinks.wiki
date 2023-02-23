@@ -1,11 +1,25 @@
 ## Setting up Wikilink (externallinks) on Wikimedia Debian server, using staging as an example.
-1. Log into [Horizon](http://horizon.wikimedia.org/) and create a new instance with image: Debian and flavour: m1.small
+1. Log into [Horizon](http://horizon.wikimedia.org/) and create a new instance with image: Debian and flavour: `g3.cores4.ram8.disk20`
+1. Attach the `wikilink-backup` and `docker-data-root` volumes to the instance
 1. Create a web proxy to enable http access to the instance.
 1. Shell into the instance
-1. NOTE: When creating a production instance, you'll need to attach the backup volume from horizon and then update the config in the vm to mount it to `/usr/local/backup` while shelled in
+1. run the cinder configuration scripts to mount the volumes. See ([https://wikitech.wikimedia.org/wiki/Help:Adding_Disk_Space_to_Cloud_VPS_instances#Cinder:_Attachable_Block_Storage_for_cloud-vps|(https://wikitech.wikimedia.org/wiki/Help:Adding_Disk_Space_to_Cloud_VPS_instances#Cinder:_Attachable_Block_Storage_for_cloud-vps)) for more info
+  - mount `docker-data-root` to `/usr/local/docker-data`
+  - mount `wikilink-backup` to `/usr/local/backup`
 1. Install docker ([https://docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian))
-1. Install docker-compose ([https://docs.docker.com/compose/install/](https://docs.docker.com/compose/install/))
-    - NOTE: install docker-compose version 1.25.5.
+1. Configure docker to use the data volume
+  - create the file `/etc/docker/daemon.json` with the following content
+  ```
+  {
+    "data-root": "/mnt/docker-data"
+  }
+  ```
+1. Install docker-compose ([https://docs.docker.com/compose/install/](https://docs.docker.com/compose/install/)) version 1.25.5.
+    ```
+    sudo curl -SL https://github.com/docker/compose/releases/download/1.25.5/docker-compose-linux-x86_64 -o /usr/local/bin/docker-compose
+    sudo chmod +x /usr/local/bin/docker-compose
+    sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
+    ```
       - docker-compose versions newer than 1.25.5 have a bug in the `config` subcommand that causes it to require `resources .. cpus` elements to be a number instead of a string. Docker swarm requires it to be a string instead of a number. This breaks our deployment.
       - docker-compose versions newer than 1.27.1 have a bug in the `config` subcommand that causes it to output `depends_on` elements as a dict instead of a list. This breaks our deployment.
 1. Become root
@@ -58,8 +72,10 @@ To restore a backup, exec the restore script with the desired backup as the firs
 
 ## Some helpful commands: 
 1. `watch -n 30 docker logs -f $(docker ps -a -q -f name=<staging_migrate> | head -n 1) ` - watch the docker logs for the container at the top of the given service name at an interval of 30 seconds
-2. `docker ps` - lists all running containers
-3. `docker service ls` - lists all services
+1. `docker ps` - lists all running containers
+1. `docker service ls` - lists all services
+1. `docker exec -it $(docker ps -aq -f name=staging_externallinks | head -n 1) bash -c "date --rfc-3339=seconds && echo 'select timestamp from links_linkevent order by timestamp desc limit 1;' | python manage.py dbshell"` - show current timestamp and the latest event timestamp
+
 
 ## Pipeline – GitHub Workflows to Docker Hub
 1. The [workflow](https://github.com/WikipediaLibrary/externallinks/blob/staging/.github/workflows/dockerpublish.yml) performs two distinct sets of operations – testing and pushing.
