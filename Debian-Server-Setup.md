@@ -3,25 +3,25 @@
 1. Attach the `wikilink-backup` and `docker-data-root` volumes to the instance
 1. Create a web proxy to enable http access to the instance.
 1. Shell into the instance
-1. run the cinder configuration scripts to mount the volumes. See ([https://wikitech.wikimedia.org/wiki/Help:Adding_Disk_Space_to_Cloud_VPS_instances#Cinder:_Attachable_Block_Storage_for_cloud-vps|(https://wikitech.wikimedia.org/wiki/Help:Adding_Disk_Space_to_Cloud_VPS_instances#Cinder:_Attachable_Block_Storage_for_cloud-vps)) for more info
-  - mount `docker-data-root` to `/usr/local/docker-data`
-  - mount `wikilink-backup` to `/usr/local/backup`
+1. run the cinder configuration scripts to mount the volumes. See ([https://wikitech.wikimedia.org/wiki/Help:Adding_Disk_Space_to_Cloud_VPS_instances#Cinder:_Attachable_Block_Storage_for_cloud-vps](https://wikitech.wikimedia.org/wiki/Help:Adding_Disk_Space_to_Cloud_VPS_instances#Cinder:_Attachable_Block_Storage_for_cloud-vps)) for more info
+  1. mount `docker-data-root` to `/usr/local/docker-data`
+  1. mount `wikilink-backup` to `/usr/local/backup`
 1. Install docker ([https://docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian))
-1. Configure docker to use the data volume
-  - create the file `/etc/docker/daemon.json` with the following content
+1. Create the file `/etc/docker/daemon.json` with the following content to configure docker to use the data volume
   ```
   {
     "data-root": "/mnt/docker-data"
   }
   ```
-1. Install docker-compose ([https://docs.docker.com/compose/install/](https://docs.docker.com/compose/install/)) version 1.25.5.
+11. Install docker-compose ([https://docs.docker.com/compose/install/](https://docs.docker.com/compose/install/)) version 1.25.5.
+    1.
     ```
     sudo curl -SL https://github.com/docker/compose/releases/download/1.25.5/docker-compose-linux-x86_64 -o /usr/local/bin/docker-compose
     sudo chmod +x /usr/local/bin/docker-compose
     sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
     ```
-      - docker-compose versions newer than 1.25.5 have a bug in the `config` subcommand that causes it to require `resources .. cpus` elements to be a number instead of a string. Docker swarm requires it to be a string instead of a number. This breaks our deployment.
-      - docker-compose versions newer than 1.27.1 have a bug in the `config` subcommand that causes it to output `depends_on` elements as a dict instead of a list. This breaks our deployment.
+    1. docker-compose versions newer than 1.25.5 have a bug in the `config` subcommand that causes it to require `resources .. cpus` elements to be a number instead of a string. Docker swarm requires it to be a string instead of a number. This breaks our deployment.
+    1. docker-compose versions newer than 1.27.1 have a bug in the `config` subcommand that causes it to output `depends_on` elements as a dict instead of a list. This breaks our deployment.
 1. Become root
     1. `sudo su root`
 1. Create a shared user to manage docker services.
