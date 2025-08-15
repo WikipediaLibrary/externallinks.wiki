@@ -3,9 +3,15 @@
 1. Attach the `wikilink-backup` and `docker-data-root` volumes to the instance
 1. Create a web proxy to enable http access to the instance.
 1. Shell into the instance
+1. Create a swap file:
+    1. `fallocate -l 8G /swapfile`
+    1. `chmod 600 /swapfile`
+    1. `mkswap /swapfile`
+    1. `swapon /swapfile`
+    1. `echo "/swapfile none swap sw 0 0">>/etc/fstab`
 1. run the cinder configuration scripts to mount the volumes. See ([https://wikitech.wikimedia.org/wiki/Help:Adding_Disk_Space_to_Cloud_VPS_instances#Cinder:_Attachable_Block_Storage_for_cloud-vps](https://wikitech.wikimedia.org/wiki/Help:Adding_Disk_Space_to_Cloud_VPS_instances#Cinder:_Attachable_Block_Storage_for_cloud-vps)) for more info
-  1. mount `docker-data-root` to `/usr/local/docker-data`
-  1. mount `wikilink-backup` to `/usr/local/backup`
+    1. mount `docker-data-root` to `/usr/local/docker-data`
+    1. mount `wikilink-backup` to `/usr/local/backup`
 1. Install docker ([https://docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian))
 1. Create the file `/etc/docker/daemon.json` with the following content to configure docker to use the data volume
   ```
